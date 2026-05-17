@@ -1,0 +1,64 @@
+#!/bin/bash
+cd /mnt/ssd/araval2/PTEN2026
+
+conda activate spipenew
+export PATH="$CONDA_PREFIX/bin:$PATH"
+
+echo $CONDA_PREFIX
+which split-pipe
+which samtools
+which bwa
+which STAR
+
+declare -A ZCODES=(
+  [1]="Z0025"
+  [2]="Z0026"
+  [3]="Z0027"
+  [4]="Z0028"
+  [5]="Z0029"
+  [6]="Z0030"
+  [7]="Z0031"
+  [8]="Z0032"
+  [9]="Z0033"
+  [10]="Z0034"
+  [11]="Z0035"
+  [12]="Z0036"
+  [13]="Z0037"
+  [14]="Z0038"
+  [15]="Z0018"
+  [16]="Z0040"
+)
+
+FASTQ_DIR="/mnt/ssd/araval2/PTEN2026_run2/Wolter2_Project_003_Run_1"
+
+for SUBLIB in $(seq 1 16); do
+  ZCODE="${ZCODES[$SUBLIB]}"
+  OUTPUT_DIR="/mnt/ssd/araval2/PTEN2026/analysis_PTEN2026_run2/sublibrary_${SUBLIB}"
+
+  echo "========================================"
+  echo "Running sublibrary ${SUBLIB} (${ZCODE})"
+  echo "Output: ${OUTPUT_DIR}"
+  echo "Started: $(date)"
+  echo "========================================"
+
+  split-pipe \
+    --mode all \
+    --chemistry v3 \
+    --kit WT_mega \
+    --genome_dir genomes/hg38_cas9/ \
+    --fq1 ${FASTQ_DIR}/Sublib_${SUBLIB}-${ZCODE}_S1_L001_R1_001.fastq.gz \
+    --fq2 ${FASTQ_DIR}/Sublib_${SUBLIB}-${ZCODE}_S1_L001_R2_001.fastq.gz \
+    --output_dir "${OUTPUT_DIR}" \
+    --samp_list PTEN2026_sampletable
+
+  if [ $? -ne 0 ]; then
+    echo "ERROR: sublibrary ${SUBLIB} failed at $(date). Exiting."
+    exit 1
+  fi
+
+  echo "Sublibrary ${SUBLIB} complete at $(date)."
+done
+
+echo "========================================"
+echo "All 16 sublibraries finished at $(date)."
+echo "========================================"
